@@ -1,0 +1,20 @@
+{
+  "name": "auron-prompt-opt",
+  "displayName": "Auron Prompt Opt",
+  "version": "1.0.0",
+  "description": "Two prompt optimiser commands grounded in current Claude prompting guidance. /opt rewrites a request as a lean, scoped prompt with assumptions listed in the text, an original versus optimised comparison, an edit option and the top five enhancements. /optedit does the same and opens the prompt straight in an inline editor with hints.",
+  "author": {
+    "name": "Mehrzad Agah, Auron Advisory",
+    "email": "contact@auronadvisory.ch",
+    "url": "https://auronadvisory.ch"
+  },
+  "homepage": "https://auronadvisory.ch",
+  "repository": "https://github.com/auron-advisory-ch/auron-plugins",
+  "license": "MIT",
+  "keywords": [
+    "prompt engineering",
+    "prompt optimiser",
+    "prompt editor",
+    "assumptions"
+  ]
+}
