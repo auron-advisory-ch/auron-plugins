@@ -1,0 +1,20 @@
+{
+  "name": "auron-advisory",
+  "owner": {
+    "name": "Auron Advisory",
+    "email": "contact@auronadvisory.ch"
+  },
+  "description": "Claude plugins from Auron Advisory",
+  "plugins": [
+    {
+      "name": "auron-critical-lens",
+      "source": "./plugins/auron-critical-lens",
+      "description": "Five critical thinking commands: assumptions check, competing hypotheses, premortem, decision bias check and WRAP."
+    },
+    {
+      "name": "auron-prompt-opt",
+      "source": "./plugins/auron-prompt-opt",
+      "description": "Two prompt optimiser commands, /opt and /optedit, grounded in current Claude prompting guidance."
+    }
+  ]
+}
