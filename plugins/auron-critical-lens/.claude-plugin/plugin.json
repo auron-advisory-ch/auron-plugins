@@ -1,0 +1,21 @@
+{
+  "name": "auron-critical-lens",
+  "displayName": "Auron Critical Lens",
+  "version": "1.0.0",
+  "description": "Five critical thinking commands grounded in established methods (Key Assumptions Check, Analysis of Competing Hypotheses, premortem, Kahneman decision checklist, WRAP), all returning one findings schema with severity, confidence and a ship, revise or rethink verdict.",
+  "author": {
+    "name": "Mehrzad Agah, Auron Advisory",
+    "email": "contact@auronadvisory.ch",
+    "url": "https://auronadvisory.ch"
+  },
+  "homepage": "https://auronadvisory.ch",
+  "repository": "https://github.com/auron-advisory-ch/auron-plugins",
+  "license": "MIT",
+  "keywords": [
+    "critical thinking",
+    "review",
+    "red team",
+    "decision quality",
+    "premortem"
+  ]
+}
