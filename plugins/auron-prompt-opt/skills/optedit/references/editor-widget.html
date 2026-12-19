@@ -1,0 +1,76 @@
+<h2 class="sr-only">Prompt editor with assumptions to check, section hints, five enhancement options, a readable preview and run, revise and copy buttons</h2>
+<style>
+.pe{padding:.5rem 0;font-size:15px;line-height:1.6;color:var(--text-primary)}
+.pe h3{font-size:16px;font-weight:500;margin:1.5rem 0 .25rem}
+.pe .sub{font-size:13px;color:var(--text-secondary);margin:0 0 .75rem}
+.pe textarea{width:100%;box-sizing:border-box;min-height:44px;font:inherit;font-size:15px;line-height:1.6;padding:10px 12px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-primary);resize:vertical}
+.pe .f{margin:0 0 14px}
+.pe .fh{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.pe .fh label{font-size:13px;font-weight:500}
+.pe .hb{font-size:12px;padding:1px 8px;height:auto;min-height:0;cursor:help}
+.pe .hint{font-size:13px;color:var(--text-secondary);margin:0 0 6px;padding:6px 10px;background:var(--bg-neutral);border-radius:var(--radius)}
+.pe .f.as textarea{border-left:3px solid var(--border-warning);border-radius:0}
+.pe .f.as .fh label::after{content:" · has an assumption";color:var(--text-warning);font-weight:400}
+.pe .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:0.5px solid var(--border);font-size:14px}
+.pe .row .k{font-size:12px;color:var(--text-secondary);display:block}
+.pe .row .bt{display:flex;gap:6px;flex-wrap:wrap}
+.pe .row button{font-size:12px;padding:2px 10px;height:auto;min-height:0}
+.pe .en{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 0;border-top:0.5px solid var(--border);cursor:pointer}
+.pe .en input{margin-top:5px}
+.pe .en b{font-weight:500;display:block;font-size:14px}
+.pe .en span{font-size:13px;color:var(--text-secondary)}
+.pe mark{background:var(--bg-warning);color:var(--text-warning);padding:0 3px;border-radius:3px;cursor:help}
+.pe .pv{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem;font-size:15px;line-height:1.7}
+.pe .tg{color:var(--text-muted);font-family:var(--font-mono);font-size:13px}
+.pe .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pe .cd{background:var(--bg-neutral);border-radius:var(--radius);padding:12px 14px;font-size:13px}
+.pe .cd b{font-weight:500;font-size:14px;display:block;margin:0 0 4px}
+.pe .cd p{margin:2px 0}
+.pe .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.pe #msg{font-size:13px;color:var(--text-secondary)}
+</style>
+<div class="pe">
+<div id="asw"></div>
+<h3>Prompt</h3>
+<p class="sub">Edit any section. Hover over Hint, or tap it, to see what belongs there.</p>
+<div id="flds"></div>
+<h3>Top 5 enhancements</h3>
+<p class="sub">Tick the ones to apply when you run or revise.</p>
+<div id="ens"></div>
+<textarea id="own" aria-label="Your own enhancement" placeholder="Add your own change, such as: write for a board audience" style="margin-top:8px"></textarea>
+<h3>Preview</h3>
+<p class="sub">The prompt as it will be sent. Highlighted text is an assumption, not something you said.</p>
+<div class="pv" id="pv"></div>
+<h3>Original or optimised</h3>
+<div class="cmp" id="cmp"></div>
+<div class="bar"><button id="run">Run optimised ↗</button><button id="orig">Run original ↗</button><button id="rev">Revise ↗</button><button id="cp">Copy prompt</button><span id="msg" role="status"></span></div>
+</div>
+<script>
+const D = __DATA__;
+const HINTS={input:'The material Claude works on: a file, pasted text or a link. Kept apart from the instructions and sent first, so sources are not mistaken for instructions. Leave empty if there is none.',context:'Situation, audience and what already exists. Claude starts from zero, so background and the reason behind the task lift quality more than any other section.',role:'A specific expertise to adopt. Optional. A precise role (senior compliance analyst in Swiss banking) beats a generic one (an expert).',goal:'One outcome, stated as a deliverable. Say plainly what you want done and how far to go, since Claude follows the wording closely.',constraints:'A numbered list, one item per line. Scope, evidence rules, style and exclusions. Say what to do instead of what to avoid, and give the reason behind each rule.',output_format:'A numbered list, one item per line. Structure, length and file type. Describe the format you want in positive terms. Claude tends to mirror the style of the prompt itself.',success_criteria:'Testable statements of what good looks like, so the result can be checked against them.',examples:'One to three varied examples. Claude imitates examples closely, so include only what you want copied.'};
+const RE=/\[ASSUMED:\s*([^\]]*)\]/g;
+const $=function(i){return document.getElementById(i)};
+const F=$('flds'),M=$('msg');
+function key(n){return n.toLowerCase().trim().replace(/\s+/g,'_')}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+function say(x,bad){M.textContent=x;M.style.color=bad?'var(--text-danger)':''}
+function areas(){return [...F.querySelectorAll('textarea')]}
+D.fields.forEach(function(p){const w=el('div','f'),h=el('div','fh'),l=el('label',null,p[0]),t=el('textarea');const id='f_'+key(p[0]);t.id=id;l.htmlFor=id;t.value=p[1];t.dataset.n=p[0];const hx=HINTS[key(p[0])]||'Keep this section specific to the task and remove anything that does not change the result.';const b=el('button','hb','Hint');b.type='button';b.title=hx;b.setAttribute('aria-expanded','false');const ht=el('p','hint',hx);ht.hidden=true;b.onclick=function(){ht.hidden=!ht.hidden;b.setAttribute('aria-expanded',String(!ht.hidden))};h.append(l,b);w.append(h,ht,t);F.append(w);t.addEventListener('input',function(){grow(t);say('');draw()});requestAnimationFrame(function(){grow(t)})});
+D.enh.forEach(function(o,i){const r=el('label','en'),c=el('input');c.type='checkbox';c.dataset.t=o[0];c.dataset.d=o[1];const d=el('div');d.append(el('b',null,(i+1)+'. '+o[0]),el('span',null,o[1]));r.title=o[1];r.append(c,d);$('ens').append(r)});
+[['Original prompt','original'],['Optimised prompt','optimised']].forEach(function(x){const c=el('div','cd');c.append(el('b',null,x[0]));const v=(D.compare||{})[x[1]]||{};(v.pros||[]).forEach(function(s){c.append(el('p',null,'Pro: '+s))});(v.cons||[]).forEach(function(s){c.append(el('p',null,'Con: '+s))});$('cmp').append(c)});
+function fix(t,from,len,rep){t.value=(t.value.slice(0,from)+rep+t.value.slice(from+len)).replace(/ {2,}/g,' ').replace(/ +([.,;:])/g,'$1');grow(t);draw()}
+function draw(){const A=$('asw');A.replaceChildren();const P=$('pv');P.replaceChildren();let n=0;areas().forEach(function(t){const v=t.value;t.closest('.f').classList.toggle('as',v.search(RE)>-1);RE.lastIndex=0;if(!v.trim())return;const tag=key(t.dataset.n);if(P.childNodes.length)P.append('\n\n');P.append(el('span','tg','<'+tag+'>'),'\n');let last=0,m;const body=v.trim();RE.lastIndex=0;while((m=RE.exec(body))){P.append(body.slice(last,m.index));const k=el('mark',null,m[1]);k.title='Assumption, not stated by you. Keep, remove or edit it in the panel at the top.';P.append(k);last=m.index+m[0].length}P.append(body.slice(last),'\n',el('span','tg','</'+tag+'>'));RE.lastIndex=0;while((m=RE.exec(v))){n++;const idx=m.index,len=m[0].length,txt=m[1];const r=el('div','row'),a=el('div'),bt=el('div','bt');a.append(el('span','k',t.dataset.n),txt);[['Keep','Keeps the text and treats it as confirmed',function(){fix(t,idx,len,txt)}],['Remove','Deletes the assumed text',function(){fix(t,idx,len,'')}],['Edit','Jumps to the text so you can correct it',function(){t.focus();t.setSelectionRange(idx+10,idx+len-1);t.scrollIntoView({block:'center'})}]].forEach(function(q){const b=el('button',null,q[0]);b.type='button';b.title=q[1];b.onclick=q[2];bt.append(b)});r.append(a,bt);A.append(r)}});const h=el('h3',null,n?'Assumptions to check ('+n+')':'Assumptions');h.style.marginTop='0';const s=el('p','sub',n?'These were guessed, not stated by you. Keep confirms the text, Remove deletes it, Edit lets you correct it. Anything still listed runs as a guess.':'None left to check. Everything in the prompt is stated or confirmed.');A.prepend(h,s)}
+function prompt(){return areas().filter(function(t){return t.value.trim()}).map(function(t){const g=key(t.dataset.n);return '<'+g+'>\n'+t.value.trim()+'\n</'+g+'>'}).join('\n\n')}
+function chosen(){const c=[...document.querySelectorAll('#ens input:checked')].map(function(x){return x.dataset.t+': '+x.dataset.d});const o=$('own').value.trim();if(o)c.push('Own: '+o);return c}
+function body(){const c=chosen();return '```\n'+prompt()+'\n```'+(c.length?'\n\nApply these enhancements first:\n'+c.map(function(x){return '- '+x}).join('\n'):'')}
+function ok(){if(!prompt()){say('Fill in at least one section first.',true);return false}return true}
+function copy(x,done){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(function(){say(done)},function(){const a=el('textarea');a.value=x;document.body.append(a);a.select();try{document.execCommand('copy');say(done)}catch(e){say('Select the preview text and copy it by hand.',true)}a.remove()})}
+function out(x){if(typeof sendPrompt==='function')sendPrompt(x);else copy(x,'Copied. Paste it into the chat to continue.')}
+$('own').addEventListener('input',function(){grow($('own'))});
+$('run').onclick=function(){if(ok())out('Run this prompt now (edited in the /opt editor).\n\n'+body())};
+$('orig').onclick=function(){out('Run my original prompt as written (chosen in the /opt editor).\n\n```\n'+D.original+'\n```')};
+$('rev').onclick=function(){if(ok())out('Revise this prompt with my edits, then stop again before running (edited in the /opt editor).\n\n'+body())};
+$('cp').onclick=function(){if(ok())copy(prompt(),'Copied')};
+draw();
+</script>
